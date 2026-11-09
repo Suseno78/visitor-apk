@@ -58,11 +58,30 @@ function VisitorCardComponent({ visitor, onPress, onLongPress, isSelected, isSel
           {visitor.name}
         </Text>
         <Text
-          style={[Typography.bodySmall, { color: Colors.textTertiary, marginBottom: 6 }]}
+          style={[Typography.bodySmall, { color: Colors.textTertiary, marginBottom: !!visitor.address?.trim() ? 4 : 6 }]}
           numberOfLines={1}
         >
           {visitor.occupation || 'Umum'}
         </Text>
+        {!!visitor.address?.trim() && (
+          <View style={{ flexDirection: 'row', alignItems: 'flex-start', marginBottom: 6 }}>
+            <Ionicons
+              name="location-outline"
+              size={13}
+              color={Colors.textTertiary}
+              style={{ marginRight: 4, marginTop: 2 }}
+            />
+            <Text
+              style={[
+                Typography.caption,
+                { color: Colors.textSecondary, flex: 1, lineHeight: 16 },
+              ]}
+              numberOfLines={2}
+            >
+              {visitor.address.trim()}
+            </Text>
+          </View>
+        )}
         <CategoryBadge category={visitor.category} />
       </View>
 

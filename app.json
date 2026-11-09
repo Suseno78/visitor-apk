@@ -17,7 +17,7 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#F8FAFC",
-        "foregroundImage": "./assets/logo_v.png"
+        "foregroundImage": "./assets/android-icon-foreground.png"
       },
       "package": "com.visitor.management",
       "predictiveBackGestureEnabled": false

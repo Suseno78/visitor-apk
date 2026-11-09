@@ -1,5 +1,5 @@
 import { useState, useRef } from 'react';
-import { View, Text, ScrollView, type ScrollViewInstance, TouchableOpacity, Platform } from 'react-native';
+import { View, Text, ScrollView, type ScrollViewInstance, TouchableOpacity, Platform, KeyboardAvoidingView } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -179,17 +179,23 @@ export default function AddVisitorScreen() {
         <StepIndicator currentStep={step} steps={STEPS} />
       </View>
 
-      <ScrollView
-        ref={scrollRef}
+      <KeyboardAvoidingView
         style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingHorizontal: horizontalPadding,
-          paddingBottom: 30,
-          ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
+        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
       >
+        <ScrollView
+          ref={scrollRef}
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: horizontalPadding,
+            paddingBottom: Spacing.xl + 20,
+            flexGrow: 1,
+            ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
         {/* Step 1 */}
         {step === 1 && (
           <View>
@@ -367,6 +373,7 @@ export default function AddVisitorScreen() {
           </View>
         )}
       </View>
+      </KeyboardAvoidingView>
       {selectedImageIndex !== null && (
         <ImageViewerModal
           visible={selectedImageIndex !== null}
