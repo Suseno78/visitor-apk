@@ -281,8 +281,9 @@ export default function DashboardScreen() {
       return visitors.filter(
         (v) =>
           v.name.toLowerCase().includes(trimmed) ||
+          v.category.toLowerCase().includes(trimmed) ||
           (v.occupation || '').toLowerCase().includes(trimmed) ||
-          v.category.toLowerCase().includes(trimmed)
+          (v.address || '').toLowerCase().includes(trimmed)
       );
     }
     return recent;
@@ -342,7 +343,7 @@ export default function DashboardScreen() {
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 onBack={() => toggleSearchMode(false)}
-                placeholder="Cari nama, kategori..."
+                placeholder="Cari nama, kategori, alamat..."
                 autoFocus
                 style={{ borderWidth: 0 }}
               />
