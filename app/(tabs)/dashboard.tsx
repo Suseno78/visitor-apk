@@ -200,8 +200,8 @@ function SummaryCard({ todayCount, total }: { todayCount: number; total: number 
           {todayCount === 0
             ? 'Belum ada pengunjung hari ini'
             : todayCount === 1
-            ? '1 pengunjung tercatat hari ini'
-            : `${todayCount} pengunjung tercatat hari ini`}
+              ? '1 pengunjung tercatat hari ini'
+              : `${todayCount} pengunjung tercatat hari ini`}
         </Text>
       </View>
     </Animated.View>
@@ -220,7 +220,7 @@ export default function DashboardScreen() {
   const { horizontalPadding, statusBarPadding, isTablet, contentMaxWidth } = useResponsive();
 
   // Greeting name for dashboard
-  const displayName = 'Wantiono';
+  const displayName = 'Hari Sugiarto';
 
   // Derived statistics, recent list, and today count computed efficiently in useMemo
   const { stats, recent, todayCount } = useMemo(() => {

@@ -8,9 +8,10 @@ interface Props {
   onChangeText: (text: string) => void;
   placeholder?: string;
   optional?: boolean;
+  onFocus?: () => void;
 }
 
-export function FormInput({ label, value, onChangeText, placeholder, optional = false }: Props) {
+export function FormInput({ label, value, onChangeText, placeholder, optional = false, onFocus }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -24,7 +25,10 @@ export function FormInput({ label, value, onChangeText, placeholder, optional = 
         onChangeText={onChangeText}
         placeholder={placeholder || `Masukkan ${label.toLowerCase()}`}
         placeholderTextColor={Colors.textTertiary}
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onFocus?.();
+        }}
         onBlur={() => setFocused(false)}
         style={{
           borderWidth: 1,

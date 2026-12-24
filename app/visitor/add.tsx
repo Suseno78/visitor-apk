@@ -1,5 +1,5 @@
-import { useState, useRef } from 'react';
-import { View, Text, ScrollView, type ScrollViewInstance, TouchableOpacity, Platform, KeyboardAvoidingView } from 'react-native';
+import { useState, useRef, useEffect, useCallback } from 'react';
+import { View, Text, ScrollView, type ScrollViewInstance, TouchableOpacity, Platform, KeyboardAvoidingView, Keyboard } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -31,7 +31,66 @@ export default function AddVisitorScreen() {
   const [step, setStep] = useState(1);
   const [error, setError] = useState('');
   const scrollRef = useRef<ScrollViewInstance>(null);
+  const fieldLayoutsRef = useRef<Record<string, { y: number; height: number }>>({});
+  const stepOffsetYRef = useRef(0);
+  const scrollViewHeightRef = useRef(0);
+  const scrollOffsetYRef = useRef(0);
+  const activeFieldRef = useRef<string | null>(null);
   const { statusBarPadding, horizontalPadding, isTablet, contentMaxWidth } = useResponsive();
+
+  const registerStepOffsetY = useCallback((e: { nativeEvent: { layout: { y: number } } }) => {
+    stepOffsetYRef.current = e.nativeEvent.layout.y;
+  }, []);
+
+  const registerFieldLayout = useCallback((key: string) => (e: { nativeEvent: { layout: { y: number; height: number } } }) => {
+    fieldLayoutsRef.current[key] = {
+      y: e.nativeEvent.layout.y,
+      height: e.nativeEvent.layout.height,
+    };
+  }, []);
+
+  const ensureFieldVisible = useCallback((key: string) => {
+    const layout = fieldLayoutsRef.current[key];
+    const viewportHeight = scrollViewHeightRef.current;
+    if (!layout || viewportHeight <= 0) return;
+
+    const fieldTop = stepOffsetYRef.current + layout.y;
+    const fieldBottom = fieldTop + layout.height;
+    const currentOffset = scrollOffsetYRef.current;
+    const margin = Spacing.md;
+
+    if (fieldBottom > currentOffset + viewportHeight - margin) {
+      scrollRef.current?.scrollTo({
+        y: Math.max(0, fieldBottom - viewportHeight + margin),
+        animated: true,
+      });
+    } else if (fieldTop < currentOffset + margin) {
+      scrollRef.current?.scrollTo({
+        y: Math.max(0, fieldTop - margin),
+        animated: true,
+      });
+    }
+  }, []);
+
+  const scrollToField = useCallback((key: string) => {
+    activeFieldRef.current = key;
+    ensureFieldVisible(key);
+  }, [ensureFieldVisible]);
+
+  useEffect(() => {
+    const showSub = Keyboard.addListener('keyboardDidShow', () => {
+      if (activeFieldRef.current) {
+        ensureFieldVisible(activeFieldRef.current);
+      }
+    });
+    const hideSub = Keyboard.addListener('keyboardDidHide', () => {
+      activeFieldRef.current = null;
+    });
+    return () => {
+      showSub.remove();
+      hideSub.remove();
+    };
+  }, [ensureFieldVisible]);
 
   const formatIndoDate = (date: Date) => {
     const dNames = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
@@ -192,28 +251,46 @@ export default function AddVisitorScreen() {
             flexGrow: 1,
             ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
           }}
+          onLayout={(e) => {
+            scrollViewHeightRef.current = e.nativeEvent.layout.height;
+            if (activeFieldRef.current) {
+              ensureFieldVisible(activeFieldRef.current);
+            }
+          }}
+          onScroll={(e) => {
+            scrollOffsetYRef.current = e.nativeEvent.contentOffset.y;
+          }}
+          scrollEventThrottle={16}
           keyboardShouldPersistTaps="handled"
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
         {/* Step 1 */}
         {step === 1 && (
-          <View>
+          <View onLayout={registerStepOffsetY}>
             <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
               Data Visitor
             </Text>
             <FormSelect label="Kategori Visitor" value={category} options={CATEGORIES} onSelect={(v) => setCategory(v as VisitorCategory)} placeholder="Pilih Kategori" icon="grid-outline" />
-            <FormInput label="Nama Lengkap" value={name} onChangeText={(t) => { setName(t); setError(''); }} placeholder="Masukkan nama lengkap" />
-            <FormInput label="Alamat" value={address} onChangeText={(t) => { setAddress(t); setError(''); }} placeholder="Masukkan alamat" />
-            <FormInput label="Pekerjaan" value={occupation} onChangeText={setOccupation} placeholder="Masukkan pekerjaan" optional />
-            <FormInput label="No. Telp" value={phone} onChangeText={setPhone} placeholder="Masukkan nomor telepon" optional />
+            <View onLayout={registerFieldLayout('name')}>
+              <FormInput label="Nama Lengkap" value={name} onChangeText={(t) => { setName(t); setError(''); }} placeholder="Masukkan nama lengkap" onFocus={() => scrollToField('name')} />
+            </View>
+            <View onLayout={registerFieldLayout('address')}>
+              <FormInput label="Alamat" value={address} onChangeText={(t) => { setAddress(t); setError(''); }} placeholder="Masukkan alamat" onFocus={() => scrollToField('address')} />
+            </View>
+            <View onLayout={registerFieldLayout('occupation')}>
+              <FormInput label="Pekerjaan" value={occupation} onChangeText={setOccupation} placeholder="Masukkan pekerjaan" optional onFocus={() => scrollToField('occupation')} />
+            </View>
+            <View onLayout={registerFieldLayout('phone')}>
+              <FormInput label="No. Telp" value={phone} onChangeText={setPhone} placeholder="Masukkan nomor telepon" optional onFocus={() => scrollToField('phone')} />
+            </View>
             {error ? <Text style={{ color: Colors.danger, fontSize: 13, marginBottom: Spacing.md }}>{error}</Text> : null}
           </View>
         )}
 
         {/* Step 2 */}
         {step === 2 && (
-          <View>
+          <View onLayout={registerStepOffsetY}>
             <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
               Informasi Kunjungan
             </Text>
@@ -253,19 +330,27 @@ export default function AddVisitorScreen() {
             )}
             <FormSelect label="Jam Berkunjung" value={visitTime} options={HOURS} onSelect={setVisitTime} placeholder="Pilih jam" />
             <FormSelect label="Estimasi Durasi" value={estimatedDuration} options={DURATIONS} onSelect={setEstimatedDuration} placeholder="Pilih durasi" />
-            <FormTextArea label="Catatan" value={visitNotes} onChangeText={setVisitNotes} placeholder="Catatan tambahan" optional />
+            <View onLayout={registerFieldLayout('visitNotes')}>
+              <FormTextArea label="Catatan" value={visitNotes} onChangeText={setVisitNotes} placeholder="Catatan tambahan" optional onFocus={() => scrollToField('visitNotes')} />
+            </View>
           </View>
         )}
 
         {/* Step 3 */}
         {step === 3 && (
-          <View>
+          <View onLayout={registerStepOffsetY}>
             <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
               Tujuan Kunjungan
             </Text>
-            <FormInput label="Masalah" value={problem} onChangeText={setProblem} placeholder="Masukkan masalah" />
-            <FormTextArea label="Solusi" value={solution} onChangeText={setSolution} placeholder="Masukkan solusi" minHeight={80} />
-            <FormTextArea label="Catatan" value={purposeNotes} onChangeText={setPurposeNotes} placeholder="Catatan tambahan" optional />
+            <View onLayout={registerFieldLayout('problem')}>
+              <FormInput label="Masalah" value={problem} onChangeText={setProblem} placeholder="Masukkan masalah" onFocus={() => scrollToField('problem')} />
+            </View>
+            <View onLayout={registerFieldLayout('solution')}>
+              <FormTextArea label="Solusi" value={solution} onChangeText={setSolution} placeholder="Masukkan solusi" minHeight={80} onFocus={() => scrollToField('solution')} />
+            </View>
+            <View onLayout={registerFieldLayout('purposeNotes')}>
+              <FormTextArea label="Catatan" value={purposeNotes} onChangeText={setPurposeNotes} placeholder="Catatan tambahan" optional onFocus={() => scrollToField('purposeNotes')} />
+            </View>
             
             <VisitAttachmentPicker
               attachments={attachments}

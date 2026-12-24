@@ -9,9 +9,10 @@ interface Props {
   placeholder?: string;
   optional?: boolean;
   minHeight?: number;
+  onFocus?: () => void;
 }
 
-export function FormTextArea({ label, value, onChangeText, placeholder, optional = false, minHeight = 100 }: Props) {
+export function FormTextArea({ label, value, onChangeText, placeholder, optional = false, minHeight = 100, onFocus }: Props) {
   const [focused, setFocused] = useState(false);
 
   return (
@@ -27,7 +28,10 @@ export function FormTextArea({ label, value, onChangeText, placeholder, optional
         placeholderTextColor={Colors.textTertiary}
         multiline
         textAlignVertical="top"
-        onFocus={() => setFocused(true)}
+        onFocus={() => {
+          setFocused(true);
+          onFocus?.();
+        }}
         onBlur={() => setFocused(false)}
         style={{
           borderWidth: 1,

@@ -577,7 +577,7 @@ export default function SettingsScreen() {
               <SettingsRow
                 icon="business-outline"
                 label="Workspace"
-                value={workspaceName || 'Wantiono'}
+                value={workspaceName || 'Hari Sugiarto'}
               />
               <Divider />
               <SettingsRow
