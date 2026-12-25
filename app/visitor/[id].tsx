@@ -129,7 +129,6 @@ function VisitCard({
       ) : (
         <InfoRow icon="document-text-outline" label="Permasalahan dan Solusi" value={visit.problem || '-'} />
       )}
-      <InfoRow icon="document-text-outline" label="Catatan" value={visit.notes || '-'} />
 
       {/* Evidence Photos */}
       {activePhotos.length > 0 && (
