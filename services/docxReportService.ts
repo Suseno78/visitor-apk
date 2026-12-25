@@ -504,6 +504,9 @@ function renderVisitsSectionXml(
       </w:r>
     </w:p>
 
+    ${
+      vt.solution?.trim()
+        ? `
     <!-- Problem Section Heading (keepNext with problem text) -->
     <w:p>
       <w:pPr>
@@ -550,9 +553,35 @@ function renderVisitsSectionXml(
       </w:pPr>
       <w:r>
         <w:rPr><w:sz w:val="20"/><w:color w:val="191D16"/></w:rPr>
-        <w:t>${escapeXml(vt.solution || '-')}</w:t>
+        <w:t>${escapeXml(vt.solution)}</w:t>
+      </w:r>
+    </w:p>`
+        : `
+    <!-- Combined Problem & Solution Heading (keepNext with text) -->
+    <w:p>
+      <w:pPr>
+        <w:keepNext/>
+        <w:keepLines/>
+        <w:spacing w:before="100" w:after="40"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr><w:b/><w:sz w:val="20"/><w:color w:val="2F6B19"/></w:rPr>
+        <w:t>Permasalahan dan Solusi:</w:t>
       </w:r>
     </w:p>
+    <w:p>
+      <w:pPr>
+        <w:keepLines/>
+        ${vt.notes || visitImages.length > 0 ? '<w:keepNext/>' : ''}
+        <w:spacing w:before="0" w:after="140"/>
+        <w:ind w:left="240"/>
+      </w:pPr>
+      <w:r>
+        <w:rPr><w:sz w:val="20"/><w:color w:val="191D16"/></w:rPr>
+        <w:t>${escapeXml(vt.problem || '-')}</w:t>
+      </w:r>
+    </w:p>`
+    }
 
     ${
       vt.notes

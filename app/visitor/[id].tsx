@@ -121,8 +121,14 @@ function VisitCard({
       <InfoRow icon="calendar-outline" label="Tanggal" value={visit.date || '-'} />
       <InfoRow icon="time-outline" label="Jam" value={visit.time || '-'} />
       <InfoRow icon="hourglass-outline" label="Durasi" value={visit.duration || '-'} />
-      <InfoRow icon="alert-circle-outline" label="Masalah" value={visit.problem || '-'} />
-      <InfoRow icon="checkmark-circle-outline" label="Solusi" value={visit.solution || '-'} />
+      {visit.solution?.trim() ? (
+        <>
+          <InfoRow icon="alert-circle-outline" label="Masalah" value={visit.problem || '-'} />
+          <InfoRow icon="checkmark-circle-outline" label="Solusi" value={visit.solution} />
+        </>
+      ) : (
+        <InfoRow icon="document-text-outline" label="Permasalahan dan Solusi" value={visit.problem || '-'} />
+      )}
       <InfoRow icon="document-text-outline" label="Catatan" value={visit.notes || '-'} />
 
       {/* Evidence Photos */}
@@ -440,6 +446,26 @@ export default function VisitorDetailScreen() {
           )}
         </TouchableOpacity>
 
+        {/* Edit Visitor Button */}
+        <TouchableOpacity
+          onPress={() => router.push(`/visitor/edit?id=${visitor.id}`)}
+          activeOpacity={0.8}
+          style={{
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: 50,
+            borderRadius: Radius.md,
+            backgroundColor: Colors.primary,
+            marginBottom: Spacing.md,
+          }}
+        >
+          <Ionicons name="create-outline" size={18} color={Colors.white} style={{ marginRight: 8 }} />
+          <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
+            Edit Visitor
+          </Text>
+        </TouchableOpacity>
+
         {/* Visit History */}
         <Text style={[Typography.h4, { color: Colors.textPrimary, marginBottom: Spacing.md, marginTop: Spacing.sm }]}>
           Riwayat Kunjungan ({visitor.visits?.length || 0})
@@ -525,22 +551,6 @@ export default function VisitorDetailScreen() {
           >
             <Text style={{ color: Colors.textSecondary, fontWeight: '600', fontSize: 14 }}>
               Kembali
-            </Text>
-          </TouchableOpacity>
-          <TouchableOpacity
-            onPress={() => router.push(`/visitor/edit?id=${visitor.id}`)}
-            activeOpacity={0.8}
-            style={{
-              flex: 1.3,
-              height: 50,
-              borderRadius: Radius.md,
-              backgroundColor: Colors.primary,
-              alignItems: 'center',
-              justifyContent: 'center',
-            }}
-          >
-            <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
-              Edit Visitor
             </Text>
           </TouchableOpacity>
         </View>

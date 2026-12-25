@@ -818,28 +818,6 @@ export default function SettingsScreen() {
           />
         </View>
 
-        {/* Fitur */}
-        <Text style={[Typography.caption, { color: Colors.textTertiary, textTransform: 'uppercase', marginBottom: Spacing.sm, marginTop: Spacing.xl }]}>
-          Fitur
-        </Text>
-        <View
-          style={{
-            backgroundColor: Colors.card,
-            borderRadius: Radius.lg,
-            paddingHorizontal: Spacing.md,
-            borderWidth: 1,
-            borderColor: Colors.borderLight,
-            ...Shadows.card,
-          }}
-        >
-          <SettingsRow
-            icon="document-text-outline"
-            label="Catatan"
-            subtitle="Kelola catatan dan informasi"
-            onPress={() => router.push('/notes')}
-          />
-        </View>
-
         {/* Lainnya */}
         <Text style={[Typography.caption, { color: Colors.textTertiary, textTransform: 'uppercase', marginBottom: Spacing.sm, marginTop: Spacing.xl }]}>
           Lainnya

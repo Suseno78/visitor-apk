@@ -42,9 +42,7 @@ export default function AddVisitScreen() {
   const [estimatedDuration, setEstimatedDuration] = useState('');
   
   // Purpose
-  const [problem, setProblem] = useState('');
-  const [solution, setSolution] = useState('');
-  const [purposeNotes, setPurposeNotes] = useState('');
+  const [problemAndSolution, setProblemAndSolution] = useState('');
   const [attachments, setAttachments] = useState<VisitAttachment[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
@@ -69,9 +67,9 @@ export default function AddVisitScreen() {
       date: formatIndoDate(visitDateObj),
       time: visitTime,
       duration: estimatedDuration || undefined,
-      problem: problem.trim(),
-      solution: solution.trim(),
-      notes: purposeNotes.trim() || undefined,
+      problem: problemAndSolution.trim(),
+      solution: '',
+      notes: undefined,
       createdAt: nowIso,
       updatedAt: nowIso,
       deletedAt: null,
@@ -193,9 +191,13 @@ export default function AddVisitScreen() {
           Tujuan Kunjungan
         </Text>
         <View style={{ backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.lg, ...Shadows.sm }}>
-          <FormInput label="Masalah" value={problem} onChangeText={setProblem} placeholder="Masukkan masalah" />
-          <FormTextArea label="Solusi" value={solution} onChangeText={setSolution} placeholder="Masukkan solusi" minHeight={80} />
-          <FormTextArea label="Catatan" value={purposeNotes} onChangeText={setPurposeNotes} placeholder="Catatan tambahan" optional />
+          <FormTextArea
+            label="Permasalahan dan Solusi"
+            value={problemAndSolution}
+            onChangeText={setProblemAndSolution}
+            placeholder="Masukkan permasalahan dan solusi"
+            minHeight={120}
+          />
         </View>
 
         {/* Evidence Photos */}

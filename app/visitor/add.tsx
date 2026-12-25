@@ -110,12 +110,9 @@ export default function AddVisitorScreen() {
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [visitTime, setVisitTime] = useState('');
   const [estimatedDuration, setEstimatedDuration] = useState('');
-  const [visitNotes, setVisitNotes] = useState('');
 
   // Step 3 — Purpose & Photos
-  const [problem, setProblem] = useState('');
-  const [solution, setSolution] = useState('');
-  const [purposeNotes, setPurposeNotes] = useState('');
+  const [problemAndSolution, setProblemAndSolution] = useState('');
   const [attachments, setAttachments] = useState<VisitAttachment[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
@@ -166,9 +163,9 @@ export default function AddVisitorScreen() {
       date: formatIndoDate(visitDateObj),
       time: visitTime,
       duration: estimatedDuration || undefined,
-      problem: problem.trim(),
-      solution: solution.trim(),
-      notes: purposeNotes.trim() || visitNotes.trim() || undefined,
+      problem: problemAndSolution.trim(),
+      solution: '',
+      notes: undefined,
       createdAt: nowIso,
       updatedAt: nowIso,
       deletedAt: null,
@@ -240,7 +237,7 @@ export default function AddVisitorScreen() {
 
       <KeyboardAvoidingView
         style={{ flex: 1 }}
-        behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+        behavior="padding"
       >
         <ScrollView
           ref={scrollRef}
@@ -330,9 +327,6 @@ export default function AddVisitorScreen() {
             )}
             <FormSelect label="Jam Berkunjung" value={visitTime} options={HOURS} onSelect={setVisitTime} placeholder="Pilih jam" />
             <FormSelect label="Estimasi Durasi" value={estimatedDuration} options={DURATIONS} onSelect={setEstimatedDuration} placeholder="Pilih durasi" />
-            <View onLayout={registerFieldLayout('visitNotes')}>
-              <FormTextArea label="Catatan" value={visitNotes} onChangeText={setVisitNotes} placeholder="Catatan tambahan" optional onFocus={() => scrollToField('visitNotes')} />
-            </View>
           </View>
         )}
 
@@ -342,14 +336,15 @@ export default function AddVisitorScreen() {
             <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
               Tujuan Kunjungan
             </Text>
-            <View onLayout={registerFieldLayout('problem')}>
-              <FormInput label="Masalah" value={problem} onChangeText={setProblem} placeholder="Masukkan masalah" onFocus={() => scrollToField('problem')} />
-            </View>
-            <View onLayout={registerFieldLayout('solution')}>
-              <FormTextArea label="Solusi" value={solution} onChangeText={setSolution} placeholder="Masukkan solusi" minHeight={80} onFocus={() => scrollToField('solution')} />
-            </View>
-            <View onLayout={registerFieldLayout('purposeNotes')}>
-              <FormTextArea label="Catatan" value={purposeNotes} onChangeText={setPurposeNotes} placeholder="Catatan tambahan" optional onFocus={() => scrollToField('purposeNotes')} />
+            <View onLayout={registerFieldLayout('problemAndSolution')}>
+              <FormTextArea
+                label="Permasalahan dan Solusi"
+                value={problemAndSolution}
+                onChangeText={setProblemAndSolution}
+                placeholder="Masukkan permasalahan dan solusi"
+                minHeight={120}
+                onFocus={() => scrollToField('problemAndSolution')}
+              />
             </View>
             
             <VisitAttachmentPicker

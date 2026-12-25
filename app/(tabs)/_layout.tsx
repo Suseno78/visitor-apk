@@ -62,6 +62,19 @@ export default function TabLayout() {
         }}
       />
       <Tabs.Screen
+        name="notes"
+        options={{
+          title: 'Catatan',
+          tabBarIcon: ({ focused, color }) => (
+            <Ionicons
+              name={focused ? 'document-text' : 'document-text-outline'}
+              size={21}
+              color={String(color || Colors.tabBarInactive)}
+            />
+          ),
+        }}
+      />
+      <Tabs.Screen
         name="settings"
         options={{
           title: 'Settings',

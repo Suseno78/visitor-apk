@@ -212,6 +212,32 @@ export const VisitorStorage = {
   },
 
   /**
+   * Updates only visitor profile fields on the raw record without touching
+   * the `visits` array (preserving active visits, soft-delete tombstones,
+   * attachments, notes, and legacy fields).
+   */
+  async updateProfile(
+    id: string,
+    profile: Pick<Visitor, 'name' | 'category' | 'occupation' | 'address' | 'phone'>
+  ): Promise<void> {
+    const all = await this.getAllWithDeleted();
+    const index = all.findIndex((v) => v.id === id);
+
+    if (index !== -1) {
+      all[index] = {
+        ...all[index],
+        name: profile.name,
+        category: profile.category,
+        occupation: profile.occupation,
+        address: profile.address,
+        phone: profile.phone,
+        updatedAt: new Date().toISOString(),
+      };
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(all));
+    }
+  },
+
+  /**
    * Soft deletes a visitor by setting `deletedAt` and refreshing `updatedAt`.
    * Also soft-deletes its nested visits.
    */
