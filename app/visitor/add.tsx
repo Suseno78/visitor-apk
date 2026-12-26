@@ -20,7 +20,8 @@ const HOURS = [
   '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
   '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
   '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-  '17:00', '17:30', '18:00', '18:30', '19:00',
+  '17:00', '17:30', '18:00', '18:30', '19:00', '19:30',
+  '20:00', '20:30', '21:00', '21:30'
 ];
 const DURATIONS = ['30 Menit', '1 Jam', '2 Jam', '3 Jam', '4 Jam', '5 Jam', '1 Hari'];
 
@@ -262,146 +263,175 @@ export default function AddVisitorScreen() {
           keyboardDismissMode="on-drag"
           showsVerticalScrollIndicator={false}
         >
-        {/* Step 1 */}
-        {step === 1 && (
-          <View onLayout={registerStepOffsetY}>
-            <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
-              Data Visitor
-            </Text>
-            <FormSelect label="Kategori Visitor" value={category} options={CATEGORIES} onSelect={(v) => setCategory(v as VisitorCategory)} placeholder="Pilih Kategori" icon="grid-outline" />
-            <View onLayout={registerFieldLayout('name')}>
-              <FormInput label="Nama Lengkap" value={name} onChangeText={(t) => { setName(t); setError(''); }} placeholder="Masukkan nama lengkap" onFocus={() => scrollToField('name')} />
-            </View>
-            <View onLayout={registerFieldLayout('address')}>
-              <FormInput label="Alamat" value={address} onChangeText={(t) => { setAddress(t); setError(''); }} placeholder="Masukkan alamat" onFocus={() => scrollToField('address')} />
-            </View>
-            <View onLayout={registerFieldLayout('occupation')}>
-              <FormInput label="Pekerjaan" value={occupation} onChangeText={setOccupation} placeholder="Masukkan pekerjaan" optional onFocus={() => scrollToField('occupation')} />
-            </View>
-            <View onLayout={registerFieldLayout('phone')}>
-              <FormInput label="No. Telp" value={phone} onChangeText={setPhone} placeholder="Masukkan nomor telepon" optional onFocus={() => scrollToField('phone')} />
-            </View>
-            {error ? <Text style={{ color: Colors.danger, fontSize: 13, marginBottom: Spacing.md }}>{error}</Text> : null}
-          </View>
-        )}
-
-        {/* Step 2 */}
-        {step === 2 && (
-          <View onLayout={registerStepOffsetY}>
-            <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
-              Informasi Kunjungan
-            </Text>
-            <Text style={[Typography.label, { color: Colors.textPrimary, marginBottom: Spacing.sm }]}>Tanggal Kunjungan</Text>
-            <TouchableOpacity
-              onPress={() => setShowDatePicker(true)}
-              style={{
-                height: 52,
-                borderRadius: Radius.md,
-                borderWidth: 1,
-                borderColor: Colors.borderLight,
-                backgroundColor: Colors.white,
-                paddingHorizontal: Spacing.md,
-                flexDirection: 'row',
-                alignItems: 'center',
-                marginBottom: Spacing.md,
-              }}
-            >
-              <Ionicons name="calendar-outline" size={20} color={Colors.textSecondary} style={{ marginRight: Spacing.sm }} />
-              <Text style={{ flex: 1, fontSize: 15, color: Colors.textPrimary }}>
-                {formatIndoDate(visitDateObj)}
+          {/* Step 1 */}
+          {step === 1 && (
+            <View onLayout={registerStepOffsetY}>
+              <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
+                Data Visitor
               </Text>
-              <Ionicons name="chevron-down" size={18} color={Colors.textTertiary} />
-            </TouchableOpacity>
-
-            {showDatePicker && (
-              <DateTimePicker
-                value={visitDateObj}
-                mode="date"
-                display={Platform.OS === 'ios' ? 'spinner' : 'default'}
-                onValueChange={(_event, selectedDate) => {
-                  setShowDatePicker(Platform.OS === 'ios');
-                  if (selectedDate) setVisitDateObj(selectedDate);
-                }}
-                onDismiss={() => setShowDatePicker(false)}
-              />
-            )}
-            <FormSelect label="Jam Berkunjung" value={visitTime} options={HOURS} onSelect={setVisitTime} placeholder="Pilih jam" />
-            <FormSelect label="Estimasi Durasi" value={estimatedDuration} options={DURATIONS} onSelect={setEstimatedDuration} placeholder="Pilih durasi" />
-          </View>
-        )}
-
-        {/* Step 3 */}
-        {step === 3 && (
-          <View onLayout={registerStepOffsetY}>
-            <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
-              Tujuan Kunjungan
-            </Text>
-            <View onLayout={registerFieldLayout('problemAndSolution')}>
-              <FormTextArea
-                label="Permasalahan dan Solusi"
-                value={problemAndSolution}
-                onChangeText={setProblemAndSolution}
-                placeholder="Masukkan permasalahan dan solusi"
-                minHeight={120}
-                onFocus={() => scrollToField('problemAndSolution')}
-              />
+              <FormSelect label="Kategori Visitor" value={category} options={CATEGORIES} onSelect={(v) => setCategory(v as VisitorCategory)} placeholder="Pilih Kategori" icon="grid-outline" />
+              <View onLayout={registerFieldLayout('name')}>
+                <FormInput label="Nama Lengkap" value={name} onChangeText={(t) => { setName(t); setError(''); }} placeholder="Masukkan nama lengkap" onFocus={() => scrollToField('name')} />
+              </View>
+              <View onLayout={registerFieldLayout('address')}>
+                <FormInput label="Alamat" value={address} onChangeText={(t) => { setAddress(t); setError(''); }} placeholder="Masukkan alamat" onFocus={() => scrollToField('address')} />
+              </View>
+              <View onLayout={registerFieldLayout('occupation')}>
+                <FormInput label="Pekerjaan" value={occupation} onChangeText={setOccupation} placeholder="Masukkan pekerjaan" optional onFocus={() => scrollToField('occupation')} />
+              </View>
+              <View onLayout={registerFieldLayout('phone')}>
+                <FormInput label="No. Telp" value={phone} onChangeText={setPhone} placeholder="Masukkan nomor telepon" optional onFocus={() => scrollToField('phone')} />
+              </View>
+              {error ? <Text style={{ color: Colors.danger, fontSize: 13, marginBottom: Spacing.md }}>{error}</Text> : null}
             </View>
-            
-            <VisitAttachmentPicker
-              attachments={attachments}
-              onAddPhotos={handleAddPhotos}
-              onRemovePhoto={handleRemovePhoto}
-              onPressPhoto={(idx) => setSelectedImageIndex(idx)}
-            />
-          </View>
-        )}
+          )}
 
-        {/* Step 4 — Success */}
-        {step === 4 && (
-          <View style={{ alignItems: 'center', paddingTop: Spacing.xxl }}>
-            <View
-              style={{
-                width: 100, height: 100, borderRadius: 50,
-                backgroundColor: Colors.successLight,
-                alignItems: 'center', justifyContent: 'center',
-                marginBottom: Spacing.xl,
-              }}
-            >
-              <View
+          {/* Step 2 */}
+          {step === 2 && (
+            <View onLayout={registerStepOffsetY}>
+              <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
+                Informasi Kunjungan
+              </Text>
+              <Text style={[Typography.label, { color: Colors.textPrimary, marginBottom: Spacing.sm }]}>Tanggal Kunjungan</Text>
+              <TouchableOpacity
+                onPress={() => setShowDatePicker(true)}
                 style={{
-                  width: 68, height: 68, borderRadius: 34,
-                  backgroundColor: Colors.success,
-                  alignItems: 'center', justifyContent: 'center',
+                  height: 52,
+                  borderRadius: Radius.md,
+                  borderWidth: 1,
+                  borderColor: Colors.borderLight,
+                  backgroundColor: Colors.white,
+                  paddingHorizontal: Spacing.md,
+                  flexDirection: 'row',
+                  alignItems: 'center',
+                  marginBottom: Spacing.md,
                 }}
               >
-                <Ionicons name="checkmark" size={36} color={Colors.white} />
-              </View>
-            </View>
-            <Text style={[Typography.h2, { color: Colors.textPrimary, textAlign: 'center', marginBottom: Spacing.sm }]}>
-              Berhasil!
-            </Text>
-            <Text style={[Typography.body, { color: Colors.textSecondary, textAlign: 'center', lineHeight: 22, paddingHorizontal: Spacing.lg }]}>
-              Data visitor telah tersimpan dan{'\n'}dapat dikelola kapan saja.
-            </Text>
-          </View>
-        )}
-      </ScrollView>
+                <Ionicons name="calendar-outline" size={20} color={Colors.textSecondary} style={{ marginRight: Spacing.sm }} />
+                <Text style={{ flex: 1, fontSize: 15, color: Colors.textPrimary }}>
+                  {formatIndoDate(visitDateObj)}
+                </Text>
+                <Ionicons name="chevron-down" size={18} color={Colors.textTertiary} />
+              </TouchableOpacity>
 
-      {/* Bottom Buttons */}
-      <View
-        style={{
-          paddingHorizontal: horizontalPadding,
-          paddingBottom: Spacing.xl,
-          paddingTop: Spacing.sm,
-          backgroundColor: Colors.background,
-          ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
-        }}
-      >
-        {step < 4 ? (
-          <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-            {step > 1 && (
+              {showDatePicker && (
+                <DateTimePicker
+                  value={visitDateObj}
+                  mode="date"
+                  display={Platform.OS === 'ios' ? 'spinner' : 'default'}
+                  onValueChange={(_event, selectedDate) => {
+                    setShowDatePicker(Platform.OS === 'ios');
+                    if (selectedDate) setVisitDateObj(selectedDate);
+                  }}
+                  onDismiss={() => setShowDatePicker(false)}
+                />
+              )}
+              <FormSelect label="Jam Berkunjung" value={visitTime} options={HOURS} onSelect={setVisitTime} placeholder="Pilih jam" />
+              <FormSelect label="Estimasi Durasi" value={estimatedDuration} options={DURATIONS} onSelect={setEstimatedDuration} placeholder="Pilih durasi" />
+            </View>
+          )}
+
+          {/* Step 3 */}
+          {step === 3 && (
+            <View onLayout={registerStepOffsetY}>
+              <Text style={[Typography.h3, { color: Colors.textPrimary, marginBottom: Spacing.lg }]}>
+                Tujuan Kunjungan
+              </Text>
+              <View onLayout={registerFieldLayout('problemAndSolution')}>
+                <FormTextArea
+                  label="Permasalahan dan Solusi"
+                  value={problemAndSolution}
+                  onChangeText={setProblemAndSolution}
+                  placeholder="Masukkan permasalahan dan solusi"
+                  minHeight={120}
+                  onFocus={() => scrollToField('problemAndSolution')}
+                />
+              </View>
+
+              <VisitAttachmentPicker
+                attachments={attachments}
+                onAddPhotos={handleAddPhotos}
+                onRemovePhoto={handleRemovePhoto}
+                onPressPhoto={(idx) => setSelectedImageIndex(idx)}
+              />
+            </View>
+          )}
+
+          {/* Step 4 — Success */}
+          {step === 4 && (
+            <View style={{ alignItems: 'center', paddingTop: Spacing.xxl }}>
+              <View
+                style={{
+                  width: 100, height: 100, borderRadius: 50,
+                  backgroundColor: Colors.successLight,
+                  alignItems: 'center', justifyContent: 'center',
+                  marginBottom: Spacing.xl,
+                }}
+              >
+                <View
+                  style={{
+                    width: 68, height: 68, borderRadius: 34,
+                    backgroundColor: Colors.success,
+                    alignItems: 'center', justifyContent: 'center',
+                  }}
+                >
+                  <Ionicons name="checkmark" size={36} color={Colors.white} />
+                </View>
+              </View>
+              <Text style={[Typography.h2, { color: Colors.textPrimary, textAlign: 'center', marginBottom: Spacing.sm }]}>
+                Berhasil!
+              </Text>
+              <Text style={[Typography.body, { color: Colors.textSecondary, textAlign: 'center', lineHeight: 22, paddingHorizontal: Spacing.lg }]}>
+                Data visitor telah tersimpan dan{'\n'}dapat dikelola kapan saja.
+              </Text>
+            </View>
+          )}
+        </ScrollView>
+
+        {/* Bottom Buttons */}
+        <View
+          style={{
+            paddingHorizontal: horizontalPadding,
+            paddingBottom: Spacing.xl,
+            paddingTop: Spacing.sm,
+            backgroundColor: Colors.background,
+            ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
+          }}
+        >
+          {step < 4 ? (
+            <View style={{ flexDirection: 'row', gap: Spacing.md }}>
+              {step > 1 && (
+                <TouchableOpacity
+                  onPress={handleBack}
+                  activeOpacity={0.7}
+                  style={{
+                    flex: 1, height: 50, borderRadius: Radius.md,
+                    backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.borderLight,
+                    alignItems: 'center', justifyContent: 'center',
+                  }}
+                >
+                  <Text style={{ color: Colors.textSecondary, fontWeight: '600', fontSize: 14 }}>Kembali</Text>
+                </TouchableOpacity>
+              )}
               <TouchableOpacity
-                onPress={handleBack}
+                onPress={handleNext}
+                activeOpacity={0.8}
+                style={{
+                  flex: step === 1 ? 1 : 1.3, height: 50, borderRadius: Radius.md,
+                  backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
+                  flexDirection: 'row',
+                }}
+              >
+                <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
+                  {step === 3 ? 'Simpan' : 'Lanjutkan'}
+                </Text>
+                {step < 3 && <Ionicons name="arrow-forward" size={16} color={Colors.white} style={{ marginLeft: 6 }} />}
+              </TouchableOpacity>
+            </View>
+          ) : (
+            <View style={{ flexDirection: 'row', gap: Spacing.md }}>
+              <TouchableOpacity
+                onPress={() => { if (savedId) router.replace(`/visitor/${savedId}`); }}
                 activeOpacity={0.7}
                 style={{
                   flex: 1, height: 50, borderRadius: Radius.md,
@@ -409,50 +439,21 @@ export default function AddVisitorScreen() {
                   alignItems: 'center', justifyContent: 'center',
                 }}
               >
-                <Text style={{ color: Colors.textSecondary, fontWeight: '600', fontSize: 14 }}>Kembali</Text>
+                <Text style={{ color: Colors.textSecondary, fontWeight: '600', fontSize: 14 }}>Lihat Data</Text>
               </TouchableOpacity>
-            )}
-            <TouchableOpacity
-              onPress={handleNext}
-              activeOpacity={0.8}
-              style={{
-                flex: step === 1 ? 1 : 1.3, height: 50, borderRadius: Radius.md,
-                backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
-                flexDirection: 'row',
-              }}
-            >
-              <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
-                {step === 3 ? 'Simpan' : 'Lanjutkan'}
-              </Text>
-              {step < 3 && <Ionicons name="arrow-forward" size={16} color={Colors.white} style={{ marginLeft: 6 }} />}
-            </TouchableOpacity>
-          </View>
-        ) : (
-          <View style={{ flexDirection: 'row', gap: Spacing.md }}>
-            <TouchableOpacity
-              onPress={() => { if (savedId) router.replace(`/visitor/${savedId}`); }}
-              activeOpacity={0.7}
-              style={{
-                flex: 1, height: 50, borderRadius: Radius.md,
-                backgroundColor: Colors.background, borderWidth: 1, borderColor: Colors.borderLight,
-                alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-              <Text style={{ color: Colors.textSecondary, fontWeight: '600', fontSize: 14 }}>Lihat Data</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              onPress={() => router.replace('/(tabs)/dashboard')}
-              activeOpacity={0.8}
-              style={{
-                flex: 1.3, height: 50, borderRadius: Radius.md,
-                backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
-              }}
-            >
-              <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>Selesai</Text>
-            </TouchableOpacity>
-          </View>
-        )}
-      </View>
+              <TouchableOpacity
+                onPress={() => router.replace('/(tabs)/dashboard')}
+                activeOpacity={0.8}
+                style={{
+                  flex: 1.3, height: 50, borderRadius: Radius.md,
+                  backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
+                }}
+              >
+                <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>Selesai</Text>
+              </TouchableOpacity>
+            </View>
+          )}
+        </View>
       </KeyboardAvoidingView>
       {selectedImageIndex !== null && (
         <ImageViewerModal
