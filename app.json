@@ -39,7 +39,14 @@
       ],
       "@react-native-community/datetimepicker",
       "expo-sharing",
-      "expo-font"
+      "expo-font",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Allow Visitra to access your camera to scan workspace pairing QR codes.",
+          "barcodeScannerEnabled": true
+        }
+      ]
     ],
     "extra": {
       "router": {},

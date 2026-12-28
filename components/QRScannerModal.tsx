@@ -119,6 +119,11 @@ export function QRScannerModal({ visible, onClose, onScanSuccess }: Props) {
                 barcodeTypes: ['qr'],
               }}
               onBarcodeScanned={scanned ? undefined : handleBarCodeScanned}
+              onMountError={() => {
+                setErrorMessage('Kamera gagal diinisialisasi. Silakan tutup dan coba lagi.');
+                setIsProcessing(false);
+                setScanned(false);
+              }}
             />
 
             {/* Viewfinder Target Box Overlay */}
