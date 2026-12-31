@@ -343,7 +343,7 @@ export default function DashboardScreen() {
                 value={searchQuery}
                 onChangeText={setSearchQuery}
                 onBack={() => toggleSearchMode(false)}
-                placeholder="Cari nama, kategori, alamat..."
+                placeholder="Cari nama, kategori, pekerjaan, alamat..."
                 autoFocus
                 style={{ borderWidth: 0 }}
               />

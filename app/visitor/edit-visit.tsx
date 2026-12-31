@@ -1,25 +1,17 @@
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useVisitors } from '../../hooks/useVisitors';
-import { FormInput } from '../../components/FormInput';
 import { FormSelect } from '../../components/FormSelect';
 import { FormTextArea } from '../../components/FormTextArea';
 import { Colors, Typography, Spacing, Radius, Shadows } from '../../constants/colors';
+import { VISIT_HOURS as HOURS, VISIT_DURATIONS as DURATIONS } from '../../constants/formOptions';
 import { useResponsive } from '../../constants/layout';
 import { Visit, VisitAttachment } from '../../types';
 import { VisitAttachmentPicker } from '../../components/VisitAttachmentPicker';
 import { ImageViewerModal } from '../../components/ImageViewerModal';
-
-const HOURS = [
-  '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
-  '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
-  '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-  '17:00', '17:30', '18:00', '18:30', '19:00',
-];
-const DURATIONS = ['30 Menit', '1 Jam', '2 Jam', '3 Jam', '4 Jam', '5 Jam', '1 Hari'];
 
 const INDO_MONTH_MAP: Record<string, number> = {
   januari: 0, februari: 1, maret: 2, april: 3, mei: 4, juni: 5,
@@ -65,9 +57,7 @@ export default function EditVisitScreen() {
   const [estimatedDuration, setEstimatedDuration] = useState('');
 
   // Purpose fields
-  const [problem, setProblem] = useState('');
-  const [solution, setSolution] = useState('');
-  const [purposeNotes, setPurposeNotes] = useState('');
+  const [problemAndSolution, setProblemAndSolution] = useState('');
   const [attachments, setAttachments] = useState<VisitAttachment[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [error, setError] = useState('');
@@ -77,9 +67,7 @@ export default function EditVisitScreen() {
       setVisitDateObj(parseIndoDate(existingVisit.date));
       setVisitTime(existingVisit.time || '');
       setEstimatedDuration(existingVisit.duration || '');
-      setProblem(existingVisit.problem || '');
-      setSolution(existingVisit.solution || '');
-      setPurposeNotes(existingVisit.notes || '');
+      setProblemAndSolution(existingVisit.problem || '');
       setAttachments(existingVisit.attachments || []);
     }
   }, [existingVisit?.id]);
@@ -97,8 +85,8 @@ export default function EditVisitScreen() {
   const handleSave = async () => {
     if (!visitor || !existingVisit) return;
 
-    if (!problem.trim()) {
-      setError('Masalah kunjungan harus diisi');
+    if (!problemAndSolution.trim()) {
+      setError('Permasalahan dan solusi kunjungan harus diisi');
       return;
     }
 
@@ -108,9 +96,8 @@ export default function EditVisitScreen() {
       date: formatIndoDate(visitDateObj),
       time: visitTime,
       duration: estimatedDuration || undefined,
-      problem: problem.trim(),
-      solution: solution.trim(),
-      notes: purposeNotes.trim() || undefined,
+      problem: problemAndSolution.trim(),
+      solution: '',
       updatedAt: nowIso,
       attachments,
     };
@@ -172,17 +159,20 @@ export default function EditVisitScreen() {
         </Text>
       </View>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingHorizontal: horizontalPadding,
-          paddingBottom: 30,
-          paddingTop: Spacing.md,
-          ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: horizontalPadding,
+            paddingBottom: 30,
+            paddingTop: Spacing.md,
+            flexGrow: 1,
+            ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
         <Text style={[Typography.body, { color: Colors.textSecondary, marginBottom: Spacing.lg }]}>
           Mengubah riwayat kunjungan untuk <Text style={{ fontWeight: '700', color: Colors.textPrimary }}>{visitor.name}</Text>.
         </Text>
@@ -241,9 +231,13 @@ export default function EditVisitScreen() {
           Tujuan Kunjungan
         </Text>
         <View style={{ backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.lg, ...Shadows.sm }}>
-          <FormInput label="Masalah" value={problem} onChangeText={(t) => { setProblem(t); if (error) setError(''); }} placeholder="Masukkan masalah" />
-          <FormTextArea label="Solusi" value={solution} onChangeText={setSolution} placeholder="Masukkan solusi" minHeight={80} />
-          <FormTextArea label="Catatan" value={purposeNotes} onChangeText={setPurposeNotes} placeholder="Catatan tambahan" optional />
+          <FormTextArea
+            label="Permasalahan dan Solusi"
+            value={problemAndSolution}
+            onChangeText={(t) => { setProblemAndSolution(t); if (error) setError(''); }}
+            placeholder="Masukkan permasalahan dan solusi"
+            minHeight={120}
+          />
         </View>
 
         {/* Evidence Photos */}
@@ -300,6 +294,8 @@ export default function EditVisitScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      </KeyboardAvoidingView>
 
       {selectedImageIndex !== null && (
         <ImageViewerModal

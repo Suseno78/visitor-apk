@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -8,18 +8,11 @@ import { FormInput } from '../../components/FormInput';
 import { FormSelect } from '../../components/FormSelect';
 import { FormTextArea } from '../../components/FormTextArea';
 import { Colors, Typography, Spacing, Radius, Shadows } from '../../constants/colors';
+import { VISIT_HOURS as HOURS, VISIT_DURATIONS as DURATIONS } from '../../constants/formOptions';
 import { useResponsive } from '../../constants/layout';
 import { Visit, VisitAttachment } from '../../types';
 import { VisitAttachmentPicker } from '../../components/VisitAttachmentPicker';
 import { ImageViewerModal } from '../../components/ImageViewerModal';
-
-const HOURS = [
-  '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
-  '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
-  '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-  '17:00', '17:30', '18:00', '18:30', '19:00',
-];
-const DURATIONS = ['30 Menit', '1 Jam', '2 Jam', '3 Jam', '4 Jam', '5 Jam', '1 Hari'];
 
 export default function AddVisitScreen() {
   const router = useRouter();
@@ -45,6 +38,7 @@ export default function AddVisitScreen() {
   const [problemAndSolution, setProblemAndSolution] = useState('');
   const [attachments, setAttachments] = useState<VisitAttachment[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
+  const [error, setError] = useState('');
 
   const handleAddPhotos = (newAtts: VisitAttachment[]) => {
     setAttachments((prev) => [...prev, ...newAtts]);
@@ -58,6 +52,11 @@ export default function AddVisitScreen() {
 
   const handleSave = async () => {
     if (!visitor) return;
+
+    if (!problemAndSolution.trim()) {
+      setError('Permasalahan dan solusi kunjungan harus diisi');
+      return;
+    }
 
     const nowIso = new Date().toISOString();
     const visitId = `v-${Date.now()}`;
@@ -128,17 +127,20 @@ export default function AddVisitScreen() {
         </Text>
       </View>
 
-      <ScrollView
-        style={{ flex: 1 }}
-        contentContainerStyle={{
-          paddingHorizontal: horizontalPadding,
-          paddingBottom: 30,
-          paddingTop: Spacing.md,
-          ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            paddingHorizontal: horizontalPadding,
+            paddingBottom: 30,
+            paddingTop: Spacing.md,
+            flexGrow: 1,
+            ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
         <Text style={[Typography.body, { color: Colors.textSecondary, marginBottom: Spacing.lg }]}>
           Menambahkan riwayat kunjungan baru untuk <Text style={{ fontWeight: '700', color: Colors.textPrimary }}>{visitor.name}</Text>.
         </Text>
@@ -194,10 +196,15 @@ export default function AddVisitScreen() {
           <FormTextArea
             label="Permasalahan dan Solusi"
             value={problemAndSolution}
-            onChangeText={setProblemAndSolution}
+            onChangeText={(t) => { setProblemAndSolution(t); if (error) setError(''); }}
             placeholder="Masukkan permasalahan dan solusi"
             minHeight={120}
           />
+          {error ? (
+            <Text style={{ color: Colors.danger, fontSize: 13, marginTop: Spacing.xs }}>
+              {error}
+            </Text>
+          ) : null}
         </View>
 
         {/* Evidence Photos */}
@@ -246,6 +253,8 @@ export default function AddVisitScreen() {
           </TouchableOpacity>
         </View>
       </View>
+
+      </KeyboardAvoidingView>
 
       {selectedImageIndex !== null && (
         <ImageViewerModal

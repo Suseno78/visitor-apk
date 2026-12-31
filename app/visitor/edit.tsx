@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator } from 'react-native';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useVisitors } from '../../hooks/useVisitors';
@@ -7,10 +7,9 @@ import { VisitorStorage } from '../../storage/storage';
 import { FormInput } from '../../components/FormInput';
 import { FormSelect } from '../../components/FormSelect';
 import { Colors, Typography, Spacing, Radius, Shadows } from '../../constants/colors';
+import { VISITOR_CATEGORIES as CATEGORIES } from '../../constants/formOptions';
 import { useResponsive } from '../../constants/layout';
 import { VisitorCategory } from '../../types';
-
-const CATEGORIES: VisitorCategory[] = ['VIP', 'Reguler', 'Family'];
 
 export default function EditVisitorScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -45,6 +44,10 @@ export default function EditVisitorScreen() {
   const handleSave = async () => {
     if (!name.trim()) {
       setError('Nama lengkap harus diisi');
+      return;
+    }
+    if (!address.trim()) {
+      setError('Alamat harus diisi');
       return;
     }
     if (!existing) return;
@@ -108,15 +111,19 @@ export default function EditVisitorScreen() {
         </Text>
       </View>
 
-      <ScrollView
-        contentContainerStyle={{
-          padding: horizontalPadding,
-          paddingBottom: 40,
-          ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
-        }}
-        keyboardShouldPersistTaps="handled"
-        showsVerticalScrollIndicator={false}
-      >
+      <KeyboardAvoidingView style={{ flex: 1 }} behavior="padding">
+        <ScrollView
+          style={{ flex: 1 }}
+          contentContainerStyle={{
+            padding: horizontalPadding,
+            paddingBottom: 40,
+            flexGrow: 1,
+            ...(isTablet ? { alignSelf: 'center', maxWidth: contentMaxWidth, width: '100%' } : {}),
+          }}
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          showsVerticalScrollIndicator={false}
+        >
         {/* Data Section */}
         <Text style={[Typography.caption, { color: Colors.textSecondary, textTransform: 'uppercase', marginBottom: Spacing.sm, marginTop: Spacing.md }]}>
           Data Visitor
@@ -124,7 +131,7 @@ export default function EditVisitorScreen() {
         <View style={{ backgroundColor: Colors.card, borderRadius: Radius.lg, padding: Spacing.lg, marginBottom: Spacing.lg, ...Shadows.sm }}>
           <FormSelect label="Kategori" value={category} options={CATEGORIES} onSelect={(v) => setCategory(v as VisitorCategory)} placeholder="Pilih" icon="grid-outline" />
           <FormInput label="Nama Lengkap" value={name} onChangeText={(t) => { setName(t); setError(''); }} />
-          <FormInput label="Alamat" value={address} onChangeText={setAddress} />
+          <FormInput label="Alamat" value={address} onChangeText={(t) => { setAddress(t); setError(''); }} />
           <FormInput label="Pekerjaan" value={occupation} onChangeText={setOccupation} optional />
           <FormInput label="No. Telp" value={phone} onChangeText={setPhone} optional />
         </View>
@@ -165,6 +172,7 @@ export default function EditVisitorScreen() {
           </TouchableOpacity>
         </View>
       </View>
+      </KeyboardAvoidingView>
     </View>
   );
 }

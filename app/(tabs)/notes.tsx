@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { View, Text, FlatList, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, FlatList, KeyboardAvoidingView } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Colors, Spacing, Typography } from '../../constants/colors';
 import { useResponsive, TAB_BAR_TOTAL_HEIGHT } from '../../constants/layout';
@@ -30,7 +30,7 @@ export default function NotesTabScreen() {
   return (
     <KeyboardAvoidingView
       style={{ flex: 1, backgroundColor: Colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
       {/* Header */}
       <View

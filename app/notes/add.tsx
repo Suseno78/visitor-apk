@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { View, ScrollView, KeyboardAvoidingView, Platform, Alert, TouchableOpacity } from 'react-native';
+import { View, Text, ScrollView, KeyboardAvoidingView, Alert, TouchableOpacity } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Colors, Spacing, Typography } from '../../constants/colors';
 import { useResponsive } from '../../constants/layout';
@@ -14,7 +14,7 @@ import { NoteAttachment } from '../../types';
 
 export default function AddNoteScreen() {
   const { addNote } = useNotes();
-  const { horizontalPadding, isTablet, contentMaxWidth } = useResponsive();
+  const { statusBarPadding, horizontalPadding, isTablet, contentMaxWidth } = useResponsive();
   
   const [title, setTitle] = useState('');
   const [content, setContent] = useState('');
@@ -57,23 +57,39 @@ export default function AddNoteScreen() {
   return (
     <KeyboardAvoidingView 
       style={{ flex: 1, backgroundColor: Colors.background }}
-      behavior={Platform.OS === 'ios' ? 'padding' : undefined}
+      behavior="padding"
     >
-      <Stack.Screen 
-        options={{
-          headerShown: true,
-          title: 'Tambah Catatan',
-          headerStyle: { backgroundColor: Colors.primary },
-          headerTintColor: Colors.white,
-          headerTitleStyle: Typography.h3,
-          headerShadowVisible: false,
-          headerLeft: () => (
-            <TouchableOpacity onPress={() => router.back()} style={{ marginLeft: 16, marginRight: 16 }}>
-              <Ionicons name="arrow-back" size={24} color={Colors.white} />
-            </TouchableOpacity>
-          )
-        }} 
-      />
+      <Stack.Screen options={{ headerShown: false }} />
+
+      {/* Header */}
+      <View
+        style={{
+          backgroundColor: Colors.primary,
+          paddingTop: statusBarPadding,
+          paddingBottom: Spacing.md + 4,
+          paddingHorizontal: horizontalPadding,
+          flexDirection: 'row',
+          alignItems: 'center',
+        }}
+      >
+        <TouchableOpacity
+          onPress={() => router.back()}
+          style={{
+            width: 36,
+            height: 36,
+            borderRadius: 10,
+            backgroundColor: 'rgba(255,255,255,0.1)',
+            alignItems: 'center',
+            justifyContent: 'center',
+            marginRight: Spacing.md,
+          }}
+        >
+          <Ionicons name="chevron-back" size={20} color={Colors.white} />
+        </TouchableOpacity>
+        <Text style={[Typography.h3, { color: Colors.white, flex: 1 }]}>
+          Tambah Catatan
+        </Text>
+      </View>
 
       <ScrollView 
         contentContainerStyle={{

@@ -95,6 +95,7 @@ export default function VisitorsScreen() {
         (v) =>
           v.name.toLowerCase().includes(query) ||
           v.category.toLowerCase().includes(query) ||
+          (v.occupation || '').toLowerCase().includes(query) ||
           (v.address || '').toLowerCase().includes(query)
       );
     }
@@ -274,7 +275,7 @@ export default function VisitorsScreen() {
               value={searchQuery}
               onChangeText={setSearchQuery}
               onBack={() => toggleSearchMode(false)}
-              placeholder="Cari nama, kategori, alamat..."
+              placeholder="Cari nama, kategori, pekerjaan, alamat..."
               autoFocus
               style={{ flex: 1, borderWidth: 0, height: 46 }}
             />

@@ -9,21 +9,13 @@ import { FormInput } from '../../components/FormInput';
 import { FormSelect } from '../../components/FormSelect';
 import { FormTextArea } from '../../components/FormTextArea';
 import { Colors, Typography, Spacing, Radius } from '../../constants/colors';
+import { VISITOR_CATEGORIES as CATEGORIES, VISIT_HOURS as HOURS, VISIT_DURATIONS as DURATIONS } from '../../constants/formOptions';
 import { useResponsive } from '../../constants/layout';
 import { VisitorCategory, Visitor, Visit, VisitAttachment } from '../../types';
 import { VisitAttachmentPicker } from '../../components/VisitAttachmentPicker';
 import { ImageViewerModal } from '../../components/ImageViewerModal';
 
 const STEPS = ['Data Visitor', 'Informasi', 'Tujuan', 'Selesai'];
-const CATEGORIES: VisitorCategory[] = ['VIP', 'Reguler', 'Family'];
-const HOURS = [
-  '08:00', '08:30', '09:00', '09:30', '10:00', '10:30',
-  '11:00', '11:30', '12:00', '12:30', '13:00', '13:30',
-  '14:00', '14:30', '15:00', '15:30', '16:00', '16:30',
-  '17:00', '17:30', '18:00', '18:30', '19:00', '19:30',
-  '20:00', '20:30', '21:00', '21:30'
-];
-const DURATIONS = ['30 Menit', '1 Jam', '2 Jam', '3 Jam', '4 Jam', '5 Jam', '1 Hari'];
 
 export default function AddVisitorScreen() {
   const router = useRouter();
@@ -153,6 +145,11 @@ export default function AddVisitorScreen() {
   };
 
   const handleSave = async () => {
+    if (!problemAndSolution.trim()) {
+      setError('Permasalahan dan solusi kunjungan harus diisi');
+      return;
+    }
+    setError('');
     const nowIso = new Date().toISOString();
     const visitorId = Date.now().toString();
     const visitId = `v-${Date.now()}`;
@@ -341,11 +338,16 @@ export default function AddVisitorScreen() {
                 <FormTextArea
                   label="Permasalahan dan Solusi"
                   value={problemAndSolution}
-                  onChangeText={setProblemAndSolution}
+                  onChangeText={(t) => { setProblemAndSolution(t); if (error) setError(''); }}
                   placeholder="Masukkan permasalahan dan solusi"
                   minHeight={120}
                   onFocus={() => scrollToField('problemAndSolution')}
                 />
+                {error ? (
+                  <Text style={{ color: Colors.danger, fontSize: 13, marginBottom: Spacing.md }}>
+                    {error}
+                  </Text>
+                ) : null}
               </View>
 
               <VisitAttachmentPicker
