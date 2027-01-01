@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Alert, TouchableOpacity, ActivityIndicator } from 'react-native';
 import { Stack, router, useLocalSearchParams } from 'expo-router';
 import { Colors, Spacing, Typography } from '../../constants/colors';
@@ -23,6 +23,7 @@ export default function EditNoteScreen() {
   const [attachments, setAttachments] = useState<NoteAttachment[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [showDeleteModal, setShowDeleteModal] = useState(false);
   const [viewerVisible, setViewerVisible] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
@@ -47,6 +48,7 @@ export default function EditNoteScreen() {
   }, [id]);
 
   const handleSave = async () => {
+    if (submittingRef.current) return;
     if (!title.trim()) {
       Alert.alert('Error', 'Judul catatan tidak boleh kosong');
       return;
@@ -56,20 +58,23 @@ export default function EditNoteScreen() {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
-    
-    const success = await updateNote(id, {
-      title: title.trim(),
-      content: content.trim(),
-      attachments,
-    });
+    try {
+      const success = await updateNote(id, {
+        title: title.trim(),
+        content: content.trim(),
+        attachments,
+      });
 
-    setIsSubmitting(false);
-
-    if (success) {
-      router.back();
-    } else {
-      Alert.alert('Error', 'Gagal memperbarui catatan');
+      if (success) {
+        router.back();
+      } else {
+        Alert.alert('Error', 'Gagal memperbarui catatan');
+      }
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 

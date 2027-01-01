@@ -1,5 +1,5 @@
 import { useState, useRef, useEffect, useCallback } from 'react';
-import { View, Text, ScrollView, type ScrollViewInstance, TouchableOpacity, Platform, KeyboardAvoidingView, Keyboard } from 'react-native';
+import { View, Text, ScrollView, type ScrollViewInstance, TouchableOpacity, Platform, KeyboardAvoidingView, Keyboard, Alert } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -110,6 +110,8 @@ export default function AddVisitorScreen() {
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
 
   const [savedId, setSavedId] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const handleAddPhotos = (newAtts: VisitAttachment[]) => {
     setAttachments((prev) => [...prev, ...newAtts]);
@@ -145,53 +147,66 @@ export default function AddVisitorScreen() {
   };
 
   const handleSave = async () => {
+    if (savingRef.current) return;
     if (!problemAndSolution.trim()) {
       setError('Permasalahan dan solusi kunjungan harus diisi');
       return;
     }
+    savingRef.current = true;
+    setIsSaving(true);
     setError('');
-    const nowIso = new Date().toISOString();
-    const visitorId = Date.now().toString();
-    const visitId = `v-${Date.now()}`;
+    try {
+      const nowIso = new Date().toISOString();
+      const visitorId = `${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+      const visitId = `v-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
 
-    // Build the Visit object
-    const visit: Visit = {
-      id: visitId,
-      remoteId: null,
-      date: formatIndoDate(visitDateObj),
-      time: visitTime,
-      duration: estimatedDuration || undefined,
-      problem: problemAndSolution.trim(),
-      solution: '',
-      notes: undefined,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      deletedAt: null,
-      attachments,
-    };
+      // Build the Visit object
+      const visit: Visit = {
+        id: visitId,
+        remoteId: null,
+        date: formatIndoDate(visitDateObj),
+        time: visitTime,
+        duration: estimatedDuration || undefined,
+        problem: problemAndSolution.trim(),
+        solution: '',
+        notes: undefined,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        deletedAt: null,
+        attachments,
+      };
 
-    // Build the Visitor object with the initial visit
-    const visitor: Visitor = {
-      id: visitorId,
-      remoteId: null,
-      name: name.trim(),
-      category,
-      occupation: occupation.trim() || undefined,
-      address: address.trim(),
-      phone: phone.trim() || undefined,
-      visits: [visit],
-      status: 'Aktif',
-      createdAt: Date.now(),
-      updatedAt: nowIso,
-      deletedAt: null,
-    };
+      // Build the Visitor object with the initial visit
+      const visitor: Visitor = {
+        id: visitorId,
+        remoteId: null,
+        name: name.trim(),
+        category,
+        occupation: occupation.trim() || undefined,
+        address: address.trim(),
+        phone: phone.trim() || undefined,
+        visits: [visit],
+        status: 'Aktif',
+        createdAt: Date.now(),
+        updatedAt: nowIso,
+        deletedAt: null,
+      };
 
-    // addVisitor handles auto-merge if the name already exists
-    const resultId = await addVisitor(visitor);
-    const finalId = resultId || visitorId;
+      // addVisitor handles auto-merge if the name already exists
+      const resultId = await addVisitor(visitor);
+      const finalId = resultId || visitorId;
 
-    setSavedId(finalId);
-    setStep(4);
+      setSavedId(finalId);
+      setStep(4);
+    } catch {
+      Alert.alert(
+        'Gagal',
+        'Gagal menyimpan data. Silakan coba lagi.'
+      );
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -417,15 +432,17 @@ export default function AddVisitorScreen() {
               )}
               <TouchableOpacity
                 onPress={handleNext}
+                disabled={isSaving}
                 activeOpacity={0.8}
                 style={{
                   flex: step === 1 ? 1 : 1.3, height: 50, borderRadius: Radius.md,
                   backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
                   flexDirection: 'row',
+                  opacity: isSaving ? 0.6 : 1,
                 }}
               >
                 <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
-                  {step === 3 ? 'Simpan' : 'Lanjutkan'}
+                  {step === 3 ? (isSaving ? 'Menyimpan...' : 'Simpan') : 'Lanjutkan'}
                 </Text>
                 {step < 3 && <Ionicons name="arrow-forward" size={16} color={Colors.white} style={{ marginLeft: 6 }} />}
               </TouchableOpacity>

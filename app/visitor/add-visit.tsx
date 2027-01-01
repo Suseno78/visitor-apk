@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
+import { useState, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator, KeyboardAvoidingView, Alert } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -39,6 +39,8 @@ export default function AddVisitScreen() {
   const [attachments, setAttachments] = useState<VisitAttachment[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   const handleAddPhotos = (newAtts: VisitAttachment[]) => {
     setAttachments((prev) => [...prev, ...newAtts]);
@@ -51,32 +53,44 @@ export default function AddVisitScreen() {
   };
 
   const handleSave = async () => {
-    if (!visitor) return;
+    if (savingRef.current || !visitor) return;
 
     if (!problemAndSolution.trim()) {
       setError('Permasalahan dan solusi kunjungan harus diisi');
       return;
     }
 
-    const nowIso = new Date().toISOString();
-    const visitId = `v-${Date.now()}`;
-    const visit: Visit = {
-      id: visitId,
-      remoteId: null,
-      date: formatIndoDate(visitDateObj),
-      time: visitTime,
-      duration: estimatedDuration || undefined,
-      problem: problemAndSolution.trim(),
-      solution: '',
-      notes: undefined,
-      createdAt: nowIso,
-      updatedAt: nowIso,
-      deletedAt: null,
-      attachments,
-    };
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const visitId = `v-${Date.now()}-${Math.random().toString(36).substring(2, 6)}`;
+      const visit: Visit = {
+        id: visitId,
+        remoteId: null,
+        date: formatIndoDate(visitDateObj),
+        time: visitTime,
+        duration: estimatedDuration || undefined,
+        problem: problemAndSolution.trim(),
+        solution: '',
+        notes: undefined,
+        createdAt: nowIso,
+        updatedAt: nowIso,
+        deletedAt: null,
+        attachments,
+      };
 
-    await addVisit(visitor.id, visit);
-    router.back();
+      await addVisit(visitor.id, visit);
+      router.back();
+    } catch {
+      Alert.alert(
+        'Gagal',
+        'Gagal menyimpan data. Silakan coba lagi.'
+      );
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
   };
 
   if (loading && !visitor) {
@@ -241,14 +255,16 @@ export default function AddVisitScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
+            disabled={isSaving}
             activeOpacity={0.8}
             style={{
               flex: 1.3, height: 50, borderRadius: Radius.md,
               backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
+              opacity: isSaving ? 0.6 : 1,
             }}
           >
             <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
-              Simpan Kunjungan
+              {isSaving ? 'Menyimpan...' : 'Simpan Kunjungan'}
             </Text>
           </TouchableOpacity>
         </View>

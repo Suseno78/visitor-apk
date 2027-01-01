@@ -1,4 +1,5 @@
 import * as ImagePicker from 'expo-image-picker';
+import * as ImageManipulator from 'expo-image-manipulator';
 import { File, Directory, Paths } from 'expo-file-system';
 import { Platform } from 'react-native';
 import { NoteAttachment } from '../types';
@@ -51,13 +52,47 @@ export const NotePhotoService = {
         try {
           const timestamp = Date.now();
           const randomSuffix = Math.random().toString(36).substring(2, 8);
-          const extension = asset.fileName?.split('.').pop() || 'jpg';
+
+          // Resize and compress if possible (max dimension 1200px, JPEG quality 0.7)
+          let processedUri = asset.uri;
+          let outWidth = asset.width;
+          let outHeight = asset.height;
+
+          try {
+            const manipActions: ImageManipulator.Action[] = [];
+            const maxDim = 1200;
+            if (asset.width && asset.height && (asset.width > maxDim || asset.height > maxDim)) {
+              if (asset.width >= asset.height) {
+                manipActions.push({ resize: { width: maxDim } });
+              } else {
+                manipActions.push({ resize: { height: maxDim } });
+              }
+            }
+
+            const manipResult = await ImageManipulator.manipulateAsync(
+              asset.uri,
+              manipActions,
+              {
+                compress: 0.7,
+                format: ImageManipulator.SaveFormat.JPEG,
+              }
+            );
+            processedUri = manipResult.uri;
+            outWidth = manipResult.width;
+            outHeight = manipResult.height;
+          } catch (manipErr) {
+            console.warn('[NotePhotoService] Image manipulation skipped/failed:', manipErr);
+          }
+
+          const extension = processedUri === asset.uri
+            ? (asset.fileName?.split('.').pop() || 'jpg')
+            : 'jpg';
           const newFileName = `note-img-${timestamp}-${randomSuffix}.${extension}`;
 
-          const srcFile = new File(asset.uri);
+          const srcFile = new File(processedUri);
           const destFile = new File(dir, newFileName);
 
-          // Copy the picker asset to the permanent directory
+          // Copy the processed asset to the permanent directory
           srcFile.copy(destFile);
 
           const nowIso = new Date().toISOString();
@@ -66,9 +101,9 @@ export const NotePhotoService = {
             remoteId: null,
             localUri: destFile.uri,
             fileName: newFileName,
-            mimeType: asset.mimeType || 'image/jpeg',
-            width: asset.width,
-            height: asset.height,
+            mimeType: processedUri === asset.uri ? (asset.mimeType || 'image/jpeg') : 'image/jpeg',
+            width: outWidth,
+            height: outHeight,
             createdAt: nowIso,
             updatedAt: nowIso,
             deletedAt: null,

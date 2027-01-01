@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, ActivityIndicator, KeyboardAvoidingView, Alert } from 'react-native';
 import { useLocalSearchParams, useRouter, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useVisitors } from '../../hooks/useVisitors';
@@ -28,6 +28,8 @@ export default function EditVisitorScreen() {
   const [occupation, setOccupation] = useState(existing?.occupation || '');
   const [phone, setPhone] = useState(existing?.phone || '');
   const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     if (existing) {
@@ -42,6 +44,7 @@ export default function EditVisitorScreen() {
   }, [existing?.id]);
 
   const handleSave = async () => {
+    if (savingRef.current) return;
     if (!name.trim()) {
       setError('Nama lengkap harus diisi');
       return;
@@ -52,15 +55,27 @@ export default function EditVisitorScreen() {
     }
     if (!existing) return;
 
-    await VisitorStorage.updateProfile(existing.id, {
-      name: name.trim(),
-      category,
-      occupation: occupation.trim() || undefined,
-      address: address.trim(),
-      phone: phone.trim() || undefined,
-    });
-    await loadVisitors();
-    router.back();
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      await VisitorStorage.updateProfile(existing.id, {
+        name: name.trim(),
+        category,
+        occupation: occupation.trim() || undefined,
+        address: address.trim(),
+        phone: phone.trim() || undefined,
+      });
+      await loadVisitors();
+      router.back();
+    } catch {
+      Alert.alert(
+        'Gagal',
+        'Gagal menyimpan data. Silakan coba lagi.'
+      );
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
   };
 
   if (loading && !existing) {
@@ -162,13 +177,17 @@ export default function EditVisitorScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
+            disabled={isSaving}
             activeOpacity={0.8}
             style={{
               flex: 1.3, height: 50, borderRadius: Radius.md,
               backgroundColor: Colors.primary, alignItems: 'center', justifyContent: 'center',
+              opacity: isSaving ? 0.6 : 1,
             }}
           >
-            <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>Simpan</Text>
+            <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
+              {isSaving ? 'Menyimpan...' : 'Simpan'}
+            </Text>
           </TouchableOpacity>
         </View>
       </View>

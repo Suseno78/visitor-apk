@@ -39,6 +39,38 @@ function normalizeNote(raw: any): Note {
   };
 }
 
+/**
+ * Stable-position sort by updatedAt descending (most recently updated first):
+ * keeps notes with missing/invalid timestamps at their original positions,
+ * and sorts only valid-timestamp slots chronologically with an ID tie-breaker.
+ * Does not mutate the input array.
+ */
+export function sortNotesByUpdatedAtDesc(notes: Note[]): Note[] {
+  const validEntries: { note: Note; ms: number }[] = [];
+  const validPositions: number[] = [];
+
+  for (let i = 0; i < notes.length; i++) {
+    const note = notes[i];
+    const ms = note.updatedAt ? new Date(note.updatedAt).getTime() : NaN;
+    if (!Number.isNaN(ms)) {
+      validPositions.push(i);
+      validEntries.push({ note, ms });
+    }
+  }
+
+  validEntries.sort((a, b) => {
+    if (a.ms !== b.ms) return b.ms - a.ms;
+    return b.note.id.localeCompare(a.note.id);
+  });
+
+  const sorted = [...notes];
+  for (let i = 0; i < validPositions.length; i++) {
+    sorted[validPositions[i]] = validEntries[i].note;
+  }
+
+  return sorted;
+}
+
 export const NoteStorage = {
   /**
    * Mendapatkan semua catatan dari local storage.
@@ -53,16 +85,18 @@ export const NoteStorage = {
       const migrated = parsed.map(normalizeNote);
 
       if (includeDeleted) {
-        return migrated;
+        return sortNotesByUpdatedAtDesc(migrated);
       }
 
       // Filter out soft-deleted notes and soft-deleted attachments for UI
-      return migrated
-        .filter((n) => !n.deletedAt)
-        .map((n) => ({
-          ...n,
-          attachments: (n.attachments || []).filter((att) => !att.deletedAt),
-        }));
+      return sortNotesByUpdatedAtDesc(
+        migrated
+          .filter((n) => !n.deletedAt)
+          .map((n) => ({
+            ...n,
+            attachments: (n.attachments || []).filter((att) => !att.deletedAt),
+          }))
+      );
     } catch (error) {
       console.error('[NoteStorage] Error loading notes:', error);
       return [];
@@ -113,9 +147,9 @@ export const NoteStorage = {
       notes.push(normalized);
 
       // Urutkan berdasarkan tanggal terbaru
-      notes.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      const sortedNotes = sortNotesByUpdatedAtDesc(notes);
 
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(sortedNotes));
       return true;
     } catch (error) {
       console.error('[NoteStorage] Error saving note:', error);
@@ -154,9 +188,9 @@ export const NoteStorage = {
       };
 
       // Urutkan ulang berdasarkan tanggal terbaru
-      notes.sort((a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime());
+      const sortedNotes = sortNotesByUpdatedAtDesc(notes);
 
-      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(notes));
+      await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(sortedNotes));
       return true;
     } catch (error) {
       console.error('[NoteStorage] Error updating note:', error);
@@ -229,9 +263,7 @@ export const NoteStorage = {
    */
   async saveAll(notes: Note[]): Promise<void> {
     try {
-      const sorted = [...notes].sort(
-        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime()
-      );
+      const sorted = sortNotesByUpdatedAtDesc(notes);
       await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(sorted));
     } catch (error) {
       console.error('[NoteStorage] Error saving all notes:', error);

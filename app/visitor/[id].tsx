@@ -221,8 +221,31 @@ export default function VisitorDetailScreen() {
   const avatarBg = Colors.categoryBg[visitor.category] || Colors.categoryBg.Reguler;
   const avatarIcon = Colors.category[visitor.category] || Colors.category.Reguler;
 
-  // Display visits in reverse chronological order (newest first)
-  const sortedVisits = [...(visitor.visits || [])].reverse();
+  // Stable-position sort by createdAt descending (newest first):
+  // keep records with missing/invalid timestamps at their original positions,
+  // and sort only valid-timestamp slots chronologically with an ID tie-breaker.
+  const rawVisits = visitor.visits || [];
+  const validVisitEntries: { visit: Visit; ms: number }[] = [];
+  const validVisitPositions: number[] = [];
+
+  for (let i = 0; i < rawVisits.length; i++) {
+    const visit = rawVisits[i];
+    const ms = visit.createdAt ? new Date(visit.createdAt).getTime() : NaN;
+    if (!Number.isNaN(ms)) {
+      validVisitPositions.push(i);
+      validVisitEntries.push({ visit, ms });
+    }
+  }
+
+  validVisitEntries.sort((a, b) => {
+    if (a.ms !== b.ms) return b.ms - a.ms;
+    return b.visit.id.localeCompare(a.visit.id);
+  });
+
+  const sortedVisits = [...rawVisits];
+  for (let i = 0; i < validVisitPositions.length; i++) {
+    sortedVisits[validVisitPositions[i]] = validVisitEntries[i].visit;
+  }
 
   const handleExportWordReport = async () => {
     if (isExporting || !visitor) return;

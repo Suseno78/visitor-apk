@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator, KeyboardAvoidingView } from 'react-native';
+import { useState, useEffect, useRef } from 'react';
+import { View, Text, ScrollView, TouchableOpacity, Platform, ActivityIndicator, KeyboardAvoidingView, Alert } from 'react-native';
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useRouter, useLocalSearchParams, Stack } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -61,13 +61,23 @@ export default function EditVisitScreen() {
   const [attachments, setAttachments] = useState<VisitAttachment[]>([]);
   const [selectedImageIndex, setSelectedImageIndex] = useState<number | null>(null);
   const [error, setError] = useState('');
+  const [isSaving, setIsSaving] = useState(false);
+  const savingRef = useRef(false);
 
   useEffect(() => {
     if (existingVisit) {
       setVisitDateObj(parseIndoDate(existingVisit.date));
       setVisitTime(existingVisit.time || '');
       setEstimatedDuration(existingVisit.duration || '');
-      setProblemAndSolution(existingVisit.problem || '');
+      const legacyProblem = existingVisit.problem || '';
+      const legacySolution = existingVisit.solution || '';
+      if (legacySolution.trim()) {
+        setProblemAndSolution(
+          legacyProblem ? `${legacyProblem}\n\nSolusi:\n${legacySolution}` : `Solusi:\n${legacySolution}`
+        );
+      } else {
+        setProblemAndSolution(legacyProblem);
+      }
       setAttachments(existingVisit.attachments || []);
     }
   }, [existingVisit?.id]);
@@ -83,27 +93,39 @@ export default function EditVisitScreen() {
   };
 
   const handleSave = async () => {
-    if (!visitor || !existingVisit) return;
+    if (savingRef.current || !visitor || !existingVisit) return;
 
     if (!problemAndSolution.trim()) {
       setError('Permasalahan dan solusi kunjungan harus diisi');
       return;
     }
 
-    const nowIso = new Date().toISOString();
-    const updated: Visit = {
-      ...existingVisit,
-      date: formatIndoDate(visitDateObj),
-      time: visitTime,
-      duration: estimatedDuration || undefined,
-      problem: problemAndSolution.trim(),
-      solution: '',
-      updatedAt: nowIso,
-      attachments,
-    };
+    savingRef.current = true;
+    setIsSaving(true);
+    try {
+      const nowIso = new Date().toISOString();
+      const updated: Visit = {
+        ...existingVisit,
+        date: formatIndoDate(visitDateObj),
+        time: visitTime,
+        duration: estimatedDuration || undefined,
+        problem: problemAndSolution.trim(),
+        solution: '',
+        updatedAt: nowIso,
+        attachments,
+      };
 
-    await updateVisit(visitor.id, updated);
-    router.back();
+      await updateVisit(visitor.id, updated);
+      router.back();
+    } catch {
+      Alert.alert(
+        'Gagal',
+        'Gagal menyimpan data. Silakan coba lagi.'
+      );
+    } finally {
+      savingRef.current = false;
+      setIsSaving(false);
+    }
   };
 
   if (loading && (!visitor || !existingVisit)) {
@@ -278,6 +300,7 @@ export default function EditVisitScreen() {
           </TouchableOpacity>
           <TouchableOpacity
             onPress={handleSave}
+            disabled={isSaving}
             activeOpacity={0.8}
             style={{
               flex: 1.3,
@@ -286,10 +309,11 @@ export default function EditVisitScreen() {
               backgroundColor: Colors.primary,
               alignItems: 'center',
               justifyContent: 'center',
+              opacity: isSaving ? 0.6 : 1,
             }}
           >
             <Text style={{ color: Colors.white, fontWeight: '600', fontSize: 14 }}>
-              Simpan Perubahan
+              {isSaving ? 'Menyimpan...' : 'Simpan Perubahan'}
             </Text>
           </TouchableOpacity>
         </View>

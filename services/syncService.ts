@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '../lib/supabase';
 import { VisitorStorage } from '../storage/storage';
-import { NoteStorage } from '../storage/noteStorage';
+import { NoteStorage, sortNotesByUpdatedAtDesc } from '../storage/noteStorage';
 import { NotePhotoService } from '../storage/notePhotoService';
 import { VisitPhotoService } from '../storage/visitPhotoService';
 import { SyncMetadataService } from '../storage/syncMetadataService';
@@ -286,7 +286,8 @@ export const SyncService = {
           const { data: visitsChunk, error: vtError } = await supabase
             .from('visits')
             .select('*')
-            .in('visitor_id', chunkIds);
+            .in('visitor_id', chunkIds)
+            .order('created_at', { ascending: true });
 
           if (vtError) {
             console.error('[SyncService] Failed to fetch cloud visits:', vtError);
@@ -1063,7 +1064,8 @@ export const SyncService = {
           const { data: visitsChunk, error: vtError } = await supabase
             .from('visits')
             .select('*')
-            .in('visitor_id', chunkIds);
+            .in('visitor_id', chunkIds)
+            .order('created_at', { ascending: true });
 
           if (vtError) {
             console.error('[SyncService] Failed to fetch cloud visits:', vtError);
@@ -1380,7 +1382,8 @@ export const SyncService = {
       const { data: cloudNotes, error: cnError } = await supabase
         .from('notes')
         .select('*')
-        .eq('workspace_id', workspaceId);
+        .eq('workspace_id', workspaceId)
+        .order('updated_at', { ascending: false });
 
       if (cnError) {
         console.error('[SyncService] Failed to fetch cloud notes:', cnError);
@@ -1686,7 +1689,7 @@ export const SyncService = {
       // -----------------------------------------------------------------------
       // Step N7: PERSIST MERGED NOTES TO ASYNCSTORAGE
       // -----------------------------------------------------------------------
-      await NoteStorage.saveAll(mergedNotes);
+      await NoteStorage.saveAll(sortNotesByUpdatedAtDesc(mergedNotes));
 
       // Calculate active counts
       const totalActiveNotes = mergedNotes.filter((n) => !n.deletedAt).length;
@@ -1951,7 +1954,32 @@ async function mergeVisitsList(
     merged.push(unmapped);
   }
 
-  return merged;
+  // Stable-position sort by createdAt ascending (oldest first):
+  // keep records with missing/invalid timestamps at their original positions,
+  // and sort only valid-timestamp slots chronologically with an ID tie-breaker.
+  const validEntries: { visit: Visit; ms: number }[] = [];
+  const validPositions: number[] = [];
+
+  for (let i = 0; i < merged.length; i++) {
+    const visit = merged[i];
+    const ms = visit.createdAt ? new Date(visit.createdAt).getTime() : NaN;
+    if (!Number.isNaN(ms)) {
+      validPositions.push(i);
+      validEntries.push({ visit, ms });
+    }
+  }
+
+  validEntries.sort((a, b) => {
+    if (a.ms !== b.ms) return a.ms - b.ms;
+    return a.visit.id.localeCompare(b.visit.id);
+  });
+
+  const sortedMerged = [...merged];
+  for (let i = 0; i < validPositions.length; i++) {
+    sortedMerged[validPositions[i]] = validEntries[i].visit;
+  }
+
+  return sortedMerged;
 }
 
 // =============================================================================

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { View, Text, ScrollView, KeyboardAvoidingView, Alert, TouchableOpacity } from 'react-native';
 import { Stack, router } from 'expo-router';
 import { Colors, Spacing, Typography } from '../../constants/colors';
@@ -20,10 +20,12 @@ export default function AddNoteScreen() {
   const [content, setContent] = useState('');
   const [attachments, setAttachments] = useState<NoteAttachment[]>([]);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const submittingRef = useRef(false);
   const [viewerVisible, setViewerVisible] = useState(false);
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
 
   const handleSave = async () => {
+    if (submittingRef.current) return;
     if (!title.trim()) {
       Alert.alert('Error', 'Judul catatan tidak boleh kosong');
       return;
@@ -33,24 +35,27 @@ export default function AddNoteScreen() {
       return;
     }
 
+    submittingRef.current = true;
     setIsSubmitting(true);
-    
-    const now = new Date().toISOString();
-    const success = await addNote({
-      id: Date.now().toString(),
-      title: title.trim(),
-      content: content.trim(),
-      createdAt: now,
-      updatedAt: now,
-      attachments,
-    });
+    try {
+      const now = new Date().toISOString();
+      const success = await addNote({
+        id: `${Date.now()}-${Math.random().toString(36).substring(2, 6)}`,
+        title: title.trim(),
+        content: content.trim(),
+        createdAt: now,
+        updatedAt: now,
+        attachments,
+      });
 
-    setIsSubmitting(false);
-
-    if (success) {
-      router.back();
-    } else {
-      Alert.alert('Error', 'Gagal menyimpan catatan');
+      if (success) {
+        router.back();
+      } else {
+        Alert.alert('Error', 'Gagal menyimpan catatan');
+      }
+    } finally {
+      submittingRef.current = false;
+      setIsSubmitting(false);
     }
   };
 
